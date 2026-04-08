@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV — Max Kessler</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="light"]{
+  --bg:#F7F5F0;--surface:#FFFFFF;--surface2:#F0EDE6;--text-primary:#1A1814;--text-secondary:#6B6760;--text-muted:#9E9B96;
+  --accent:#2D4A3E;--border:rgba(26,24,20,0.10);--border-strong:rgba(26,24,20,0.22);
+  --tag-bg:#E8F0EC;--tag-text:#2D4A3E;--toggle-bg:#1A1814;--toggle-dot:#F7F5F0;
+  --shadow:0 2px 20px rgba(0,0,0,0.06);--shadow-hover:0 6px 36px rgba(0,0,0,0.12);
+  --header-bg:linear-gradient(135deg,#2D4A3E 0%,#1A2E26 100%);
+  --header-text:#E8F0EC;--header-muted:rgba(232,240,236,0.65);
+  --editor-bg:#FFFFFF;--editor-border:#D0CCC4;
+}
+:root[data-theme="dark"]{
+  --bg:#111310;--surface:#1C1F1A;--surface2:#242720;--text-primary:#EAE7E0;--text-secondary:#9E9B96;--text-muted:#6B6760;
+  --accent:#7FBB9E;--border:rgba(234,231,224,0.08);--border-strong:rgba(234,231,224,0.18);
+  --tag-bg:#1E2D26;--tag-text:#7FBB9E;--toggle-bg:#7FBB9E;--toggle-dot:#111310;
+  --shadow:0 2px 20px rgba(0,0,0,0.3);--shadow-hover:0 6px 36px rgba(0,0,0,0.55);
+  --header-bg:linear-gradient(135deg,#1C2B24 0%,#111310 100%);
+  --header-text:#EAE7E0;--header-muted:rgba(234,231,224,0.5);
+  --editor-bg:#1C1F1A;--editor-border:#3A3D38;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text-primary);line-height:1.6;min-height:100vh;transition:background .3s,color .3s;}
+.page-wrapper{max-width:880px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.top-bar{display:flex;align-items:center;margin-bottom:1.5rem;gap:8px;}
+.spacer{flex:1;}
+.btn-icon{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);background:none;border:1px solid var(--border-strong);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;}
+.btn-icon:hover{color:var(--text-primary);border-color:var(--accent);background:var(--surface);}
+.toggle-track{width:40px;height:22px;background:var(--toggle-bg);border-radius:11px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.toggle-dot{width:16px;height:16px;background:var(--toggle-dot);border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .3s;}
+[data-theme="dark"] .toggle-dot{transform:translateX(18px);}
+.theme-label{font-size:12px;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;}
+
+/* HEADER */
+.cv-header{background:var(--header-bg);border-radius:16px;padding:2.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.cv-header::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.03);}
+.cv-header::after{content:'';position:absolute;bottom:-80px;left:-40px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.02);}
+.header-inner{display:flex;align-items:flex-start;gap:2rem;position:relative;z-index:1;}
+
+/* PHOTO GALLERY */
+.photo-gallery{position:relative;width:92px;height:92px;flex-shrink:0;}
+.gallery-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(255,255,255,.25);pointer-events:none;z-index:3;}
+.gallery-slide{position:absolute;inset:0;border-radius:50%;overflow:hidden;opacity:0;transition:opacity .7s ease;}
+.gallery-slide.active{opacity:1;}
+.gallery-slide img{width:100%;height:100%;object-fit:cover;}
+.gallery-slide.placeholder{background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:36px;}
+.gallery-dots{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:4;}
+.gallery-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s;}
+.gallery-dot.active{background:rgba(255,255,255,.9);}
+.gallery-click-hint{position:absolute;inset:0;border-radius:50%;cursor:pointer;z-index:2;}
+
+.header-text{flex:1;}
+.header-name{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:500;color:var(--header-text);line-height:1.1;margin-bottom:5px;}
+.header-title{font-size:13px;color:var(--header-muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.2rem;}
+.header-contacts{display:flex;flex-wrap:wrap;gap:6px 18px;}
+.contact-item{font-size:13px;color:var(--header-muted);}
+.header-tagline{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:var(--header-muted);line-height:1.7;max-width:580px;}
+
+/* GRID */
+.cv-grid{display:grid;grid-template-columns:1fr 310px;gap:1.25rem;align-items:start;}
+.cv-main,.cv-side{display:flex;flex-direction:column;gap:1rem;}
+
+/* CARDS */
+.section-card{background:var(--surface);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .2s;}
+.section-card:hover{box-shadow:var(--shadow-hover);}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;cursor:pointer;user-select:none;transition:background .15s;}
+.section-header:hover{background:var(--surface2);}
+.section-label{display:flex;align-items:center;gap:10px;}
+.section-icon{width:28px;height:28px;border-radius:8px;background:var(--tag-bg);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--text-primary);}
+.section-count{font-size:11px;color:var(--text-muted);}
+.chevron{width:18px;height:18px;color:var(--text-muted);transition:transform .3s cubic-bezier(.4,0,.2,1);flex-shrink:0;}
+.chevron svg{width:100%;height:100%;}
+.section-card.open .chevron{transform:rotate(180deg);}
+.section-body{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1);}
+.section-body-inner{padding:0 1.4rem 1.4rem;border-top:1px solid var(--border);}
+
+/* EXP ITEMS */
+.exp-item{padding:1.1rem 0;border-bottom:1px solid var(--border);}
+.exp-item:last-child{border-bottom:none;padding-bottom:0;}
+.exp-item:first-child{padding-top:1rem;}
+.exp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:3px;}
+.exp-role{font-size:15px;font-weight:500;color:var(--text-primary);}
+.exp-period{font-size:12px;color:var(--text-muted);white-space:nowrap;padding-top:2px;}
+.exp-company{font-size:13px;color:var(--accent);margin-bottom:5px;}
+.exp-desc{font-size:13px;color:var(--text-secondary);line-height:1.65;}
+.exp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.tag{font-size:11px;padding:2px 9px;border-radius:20px;background:var(--tag-bg);color:var(--tag-text);}
+.side-item{padding:.85rem 0;border-bottom:1px solid var(--border);}
+.side-item:last-child{border-bottom:none;}
+.side-item:first-child{padding-top:1rem;}
+.side-item-label{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px;}
+.side-item-sub{font-size:12px;color:var(--text-secondary);}
+.side-item-year{font-size:11px;color:var(--text-muted);}
+
+/* SKILLS */
+.skill-item{padding:.5rem 0;}
+.skill-item:first-child{padding-top:1rem;}
+.skill-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.skill-name{font-size:13px;color:var(--text-primary);}
+.skill-level{font-size:11px;color:var(--text-muted);}
+.skill-bar-track{height:3px;background:var(--border-strong);border-radius:2px;overflow:hidden;}
+.skill-bar-fill{height:100%;background:var(--accent);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.4,0,.2,1);}
+.section-card.open .skill-bar-fill{transform:scaleX(1);}
+
+/* LANGUAGES */
+.lang-item{display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--border);}
+.lang-item:last-child{border-bottom:none;}
+.lang-item:first-child{padding-top:1rem;}
+.lang-name{font-size:13px;color:var(--text-primary);}
+.lang-dots{display:flex;gap:4px;}
+.lang-dot{width:8px;height:8px;border-radius:50%;background:var(--border-strong);}
+.lang-dot.filled{background:var(--accent);}
+
+/* INTERESTS */
+.interest-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:1rem;}
+.interest-item{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-secondary);padding:6px 10px;border-radius:8px;background:var(--surface2);}
+
+/* ATTACHMENTS */
+.attach-list{padding-top:1rem;display:flex;flex-direction:column;gap:8px;}
+.attach-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);text-decoration:none;transition:all .2s;cursor:pointer;}
+.attach-item:hover{border-color:var(--accent);background:var(--tag-bg);}
+.attach-icon{width:32px;height:32px;border-radius:8px;background:var(--tag-bg);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.attach-info{flex:1;min-width:0;}
+.attach-name{font-size:13px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.attach-meta{font-size:11px;color:var(--text-muted);}
+.attach-arrow{font-size:14px;color:var(--text-muted);}
+
+/* FOOTER */
+.cv-footer{text-align:center;margin-top:2.5rem;font-size:11px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;cursor:default;user-select:none;}
+
+/* ===== LIGHTBOX ===== */
+.lb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem;}
+.lb-overlay.open{display:flex;}
+.lb-box{background:var(--surface);border-radius:18px;padding:1.5rem;max-width:620px;width:100%;position:relative;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.lb-close{position:absolute;top:12px;right:12px;background:var(--surface2);border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;}
+.lb-close:hover{color:var(--text-primary);}
+.lb-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--text-primary);margin-bottom:1rem;}
+.lb-main{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:72px;margin-bottom:1rem;}
+.lb-main img{width:100%;height:100%;object-fit:cover;}
+.lb-thumbs{display:flex;gap:8px;flex-wrap:wrap;}
+.lb-thumb{width:58px;height:58px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .2s;flex-shrink:0;}
+.lb-thumb.active{border-color:var(--accent);}
+.lb-thumb img{width:100%;height:100%;object-fit:cover;}
+.lb-thumb.ph{background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid var(--border-strong);}
+
+/* ===== PASSWORD MODAL ===== */
+.pw-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1200;display:none;align-items:center;justify-content:center;}
+.pw-overlay.open{display:flex;}
+.pw-box{background:var(--surface);border-radius:18px;padding:2rem;width:300px;text-align:center;animation:fadeUp .2s ease;}
+.pw-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;margin-bottom:.4rem;color:var(--text-primary);}
+.pw-sub{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;}
+.pw-input{width:100%;padding:10px 14px;border:1px solid var(--editor-border);border-radius:10px;background:var(--surface2);color:var(--text-primary);font-size:16px;text-align:center;letter-spacing:.2em;outline:none;font-family:'DM Sans',sans-serif;margin-bottom:.75rem;}
+.pw-input:focus{border-color:var(--accent);}
+.pw-err{font-size:12px;color:#c0392b;min-height:16px;margin-bottom:.5rem;}
+.pw-actions{display:flex;gap:8px;justify-content:center;}
+
+/* ===== EDITOR PANEL ===== */
+.ed-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900;display:none;}
+.ed-overlay.open{display:block;}
+.ed-panel{position:fixed;top:0;right:0;bottom:0;width:360px;background:var(--editor-bg);border-left:1px solid var(--editor-border);z-index:901;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden;}
+.ed-panel.open{transform:translateX(0);}
+.ed-topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border-bottom:1px solid var(--editor-border);}
+.ed-topbar-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--text-primary);}
+.ed-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-muted);}
+.ed-close:hover{color:var(--text-primary);}
+.ed-tabs{display:flex;border-bottom:1px solid var(--editor-border);}
+.ed-tab{flex:1;padding:.6rem 4px;font-size:11px;text-align:center;cursor:pointer;border:none;background:none;color:var(--text-muted);font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;transition:all .2s;}
+.ed-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.ed-body{flex:1;overflow-y:auto;padding:1.2rem;}
+.ed-sec{margin-bottom:1.4rem;}
+.ed-sec-title{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.7rem;}
+.e-field{margin-bottom:.8rem;}
+.e-label{font-size:12px;color:var(--text-secondary);margin-bottom:4px;display:block;}
+.e-input{width:100%;padding:7px 10px;border:1px solid var(--editor-border);border-radius:8px;background:var(--surface2);color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.e-input:focus{border-color:var(--accent);}
+.e-btn{padding:7px 14px;border-radius:8px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;border:1px solid var(--editor-border);}
+.e-btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.e-btn-primary:hover{opacity:.85;}
+.e-btn-ghost{background:none;color:var(--text-secondary);}
+.e-btn-ghost:hover{background:var(--surface2);}
+.e-btn-danger{background:none;color:#c0392b;border-color:#e0b0b0;}
+.e-btn-danger:hover{background:#fff4f4;}
+.e-divider{height:1px;background:var(--editor-border);margin:1rem 0;}
+.color-swatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.75rem;}
+.swatch{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .15s;}
+.swatch:hover{transform:scale(1.2);}
+.swatch.sel{border-color:var(--text-primary);}
+.e-color-row{display:flex;align-items:center;gap:10px;}
+.e-color{width:34px;height:34px;border-radius:8px;border:1px solid var(--editor-border);cursor:pointer;padding:2px;}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:.5rem 0;}
+.em-btn{background:none;border:1px solid transparent;border-radius:6px;padding:3px;cursor:pointer;font-size:15px;transition:all .15s;}
+.em-btn:hover,.em-btn.sel{background:var(--tag-bg);border-color:var(--border-strong);}
+.sec-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid var(--editor-border);background:var(--surface2);margin-bottom:5px;}
+.sec-row-name{flex:1;font-size:13px;color:var(--text-primary);}
+.sec-row-btn{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px;}
+.photo-row{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--editor-border);border-radius:8px;background:var(--surface2);margin-bottom:6px;}
+.photo-row img{width:38px;height:38px;border-radius:6px;object-fit:cover;}
+.photo-row-name{flex:1;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.attach-row{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--editor-border);border-radius:8px;background:var(--surface2);margin-bottom:6px;}
+.attach-row-name{flex:1;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.upload-label{display:inline-block;cursor:pointer;padding:7px 14px;border-radius:8px;font-size:12px;background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;}
+
+/* INLINE EDIT */
+body.edit-mode [data-editable]{outline:1px dashed rgba(45,74,62,.35);border-radius:3px;cursor:text;}
+body.edit-mode [data-editable]:hover{outline:1px dashed var(--accent);background:rgba(45,74,62,.05);}
+body.edit-mode [data-editable]:focus{outline:2px solid var(--accent);background:rgba(45,74,62,.07);}
+
+@media(max-width:680px){.cv-grid{grid-template-columns:1fr;}.header-inner{flex-direction:column;gap:1rem;}.cv-header{padding:1.75rem 1.25rem;}.header-name{font-size:32px;}.ed-panel{width:100%;}}
+@media print{.top-bar,.ed-panel,.ed-overlay,.pw-overlay,.lb-overlay{display:none!important;}.section-body{max-height:none!important;}.chevron{display:none;}body{background:white;}}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD MODAL -->
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-box">
+    <div class="pw-title">🔒 Editor</div>
+    <div class="pw-sub">Passwort eingeben</div>
+    <input type="password" class="pw-input" id="pwInput" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="pw-err" id="pwErr"></div>
+    <div class="pw-actions">
+      <button class="e-btn e-btn-ghost" onclick="closePw()">Abbrechen</button>
+      <button class="e-btn e-btn-primary" onclick="checkPw()">Öffnen</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb-overlay" id="lbOverlay" onclick="closeLb(event)">
+  <div class="lb-box" id="lbBox">
+    <button class="lb-close" onclick="closeLbForce()">✕</button>
+    <div class="lb-title">Fotos</div>
+    <div class="lb-main" id="lbMain"></div>
+    <div class="lb-thumbs" id="lbThumbs"></div>
+  </div>
+</div>
+
+<!-- EDITOR OVERLAY -->
+<div class="ed-overlay" id="edOverlay" onclick="closeEd()"></div>
+
+<!-- EDITOR PANEL -->
+<div class="ed-panel" id="edPanel">
+  <div class="ed-topbar">
+    <div class="ed-topbar-title">✏️ Editor</div>
+    <button class="ed-close" onclick="closeEd()">✕</button>
+  </div>
+  <div class="ed-tabs">
+    <button class="ed-tab active" onclick="switchTab(this,'tDesign')">Design</button>
+    <button class="ed-tab" onclick="switchTab(this,'tSections')">Sektionen</button>
+    <button class="ed-tab" onclick="switchTab(this,'tPhotos')">Fotos</button>
+    <button class="ed-tab" onclick="switchTab(this,'tAttach')">Anhänge</button>
+  </div>
+  <div class="ed-body">
+
+    <!-- DESIGN TAB -->
+    <div id="tDesign">
+      <div class="ed-sec">
+        <div class="ed-sec-title">Akzentfarbe</div>
+        <div class="color-swatches" id="accentSwatches"></div>
+        <div class="e-color-row">
+          <input type="color" class="e-color" id="accentPicker" value="#2D4A3E" oninput="setAccent(this.value)">
+          <span style="font-size:12px;color:var(--text-muted)">Eigene Farbe</span>
+        </div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Hintergrund</div>
+        <div class="color-swatches" id="bgSwatches"></div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Header-Verlauf</div>
+        <div class="e-field">
+          <label class="e-label">Farbe 1</label>
+          <input type="color" class="e-color" id="hc1" value="#2D4A3E" oninput="setHeader()">
+        </div>
+        <div class="e-field">
+          <label class="e-label">Farbe 2</label>
+          <input type="color" class="e-color" id="hc2" value="#1A2E26" oninput="setHeader()">
+        </div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Texte inline bearbeiten</div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:.75rem;">Klicke direkt auf jeden Text im CV um ihn zu bearbeiten.</p>
+        <button class="e-btn e-btn-primary" id="inlineBtn" onclick="toggleInline()">✏️ Aktivieren</button>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Passwort ändern</div>
+        <div class="e-field">
+          <input type="password" class="e-input" id="newPw" placeholder="Neues Passwort">
+        </div>
+        <button class="e-btn e-btn-primary" onclick="savePw()">Speichern</button>
+        <div style="font-size:11px;color:var(--accent);margin-top:6px;min-height:14px;" id="pwMsg"></div>
+      </div>
+    </div>
+
+    <!-- SECTIONS TAB -->
+    <div id="tSections" style="display:none">
+      <div class="ed-sec">
+        <div class="ed-sec-title">Hauptspalte</div>
+        <div id="smMain"></div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Seitenleiste</div>
+        <div id="smSide"></div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Neue Sektion</div>
+        <div class="e-field">
+          <label class="e-label">Titel</label>
+          <input type="text" class="e-input" id="newSecTitle" placeholder="z.B. Projekte">
+        </div>
+        <div class="e-field">
+          <label class="e-label">Symbol wählen</label>
+          <div class="emoji-grid" id="secEmojiGrid"></div>
+          <div style="margin-top:5px;font-size:12px;color:var(--text-muted);">Gewählt: <span id="selEmoji">📌</span></div>
+        </div>
+        <div class="e-field">
+          <label class="e-label">Spalte</label>
+          <select class="e-input" id="newSecCol">
+            <option value="main">Hauptspalte</option>
+            <option value="side">Seitenleiste</option>
+          </select>
+        </div>
+        <button class="e-btn e-btn-primary" onclick="addSection()">+ Sektion hinzufügen</button>
+      </div>
+    </div>
+
+    <!-- PHOTOS TAB -->
+    <div id="tPhotos" style="display:none">
+      <div class="ed-sec">
+        <div class="ed-sec-title">Fotos verwalten</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem;line-height:1.6;">Bilder werden direkt eingebettet. Empfohlen: quadratisch, min. 200×200px.</p>
+        <div id="photoList"></div>
+        <label class="upload-label">
+          + Foto hochladen
+          <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)" multiple>
+        </label>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Slideshow-Intervall</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" min="2" max="10" step="1" value="4" id="ssSpeed" oninput="setSpeed(this.value)" style="flex:1">
+          <span id="ssVal" style="font-size:12px;color:var(--text-muted);min-width:20px">4s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTACH TAB -->
+    <div id="tAttach" style="display:none">
+      <div class="ed-sec">
+        <div class="ed-sec-title">Vorhandene Anhänge</div>
+        <div id="attachEditList"></div>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Externen Link hinzufügen</div>
+        <div class="e-field">
+          <label class="e-label">Name</label>
+          <input type="text" class="e-input" id="aName" placeholder="z.B. Bewerbungsschreiben">
+        </div>
+        <div class="e-field">
+          <label class="e-label">URL</label>
+          <input type="text" class="e-input" id="aUrl" placeholder="https://...">
+        </div>
+        <div class="e-field">
+          <label class="e-label">Symbol</label>
+          <div class="emoji-grid" id="attachEmojiGrid"></div>
+          <div style="margin-top:5px;font-size:12px;color:var(--text-muted);">Gewählt: <span id="selAttachEmoji">📄</span></div>
+        </div>
+        <button class="e-btn e-btn-primary" onclick="addAttach()">+ Hinzufügen</button>
+      </div>
+      <div class="e-divider"></div>
+      <div class="ed-sec">
+        <div class="ed-sec-title">Datei einbetten</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem;">PDF oder Bild direkt ins HTML einbetten.</p>
+        <label class="upload-label">
+          + Datei hochladen
+          <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="display:none" onchange="uploadAttach(this)">
+        </label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =================== CV =================== -->
+<div class="page-wrapper">
+  <div class="top-bar">
+    <button class="btn-icon" onclick="window.print()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6V2h8v4M4 12H3a1 1 0 01-1-1V7a1 1 0 011-1h10a1 1 0 011 1v4a1 1 0 01-1 1h-1M4 10h8v4H4v-4z"/></svg>
+      Drucken
+    </button>
+    <div class="spacer"></div>
+    <span class="theme-label" id="themeLabel">Light</span>
+    <div class="toggle-track" onclick="toggleTheme()"><div class="toggle-dot"></div></div>
+  </div>
+
+  <div class="cv-header">
+    <div class="header-inner">
+      <div class="photo-gallery" id="photoGallery">
+        <div class="gallery-ring"></div>
+        <div class="gallery-slide active placeholder" id="gslide-0">🧑</div>
+        <div class="gallery-dots" id="galleryDots">
+          <div class="gallery-dot active" onclick="goSlide(0)"></div>
+        </div>
+        <div class="gallery-click-hint" onclick="openLb()"></div>
+      </div>
+      <div class="header-text">
+        <div class="header-name" data-editable contenteditable="false">Max Kessler</div>
+        <div class="header-title" data-editable contenteditable="false">Senior Asset Manager · Liechtenstein</div>
+        <div class="header-contacts">
+          <span class="contact-item" data-editable contenteditable="false">✉ max.kessler@email.com</span>
+          <span class="contact-item" data-editable contenteditable="false">✆ +423 xxx xx xx</span>
+          <span class="contact-item" data-editable contenteditable="false">⌂ Vaduz, FL</span>
+          <span class="contact-item" data-editable contenteditable="false">in linkedin.com/in/maxkessler</span>
+        </div>
+        <div class="header-tagline" data-editable contenteditable="false">Erfahrener Asset Manager mit über 12 Jahren Expertise in der unabhängigen Vermögensverwaltung. Spezialisiert auf Portfolio-Optimierung, digitale Prozessautomatisierung und mandantenorientierte Beratung im DACH-Raum.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cv-grid">
+    <div class="cv-main" id="cvMain">
+
+      <div class="section-card open" id="sec-exp" data-col="main">
+        <div class="section-header" onclick="toggleSec('sec-exp')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-exp">💼</div>
+            <div><div class="section-title" data-editable contenteditable="false">Berufserfahrung</div><div class="section-count">4 Stationen</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">Senior Portfolio Manager</div><div class="exp-period" data-editable contenteditable="false">2019 – heute</div></div>
+              <div class="exp-company" data-editable contenteditable="false">Alpina Vermögensverwaltung AG, Vaduz</div>
+              <div class="exp-desc" data-editable contenteditable="false">Verantwortlich für ein Kundenvermögen von CHF 350 Mio. Aufbau einer internen Toollandschaft zur Automatisierung von Reporting und Orderdesk-Prozessen. Betreuung von 40+ Mandaten aus dem Family-Office-Bereich.</div>
+              <div class="exp-tags"><span class="tag">Portfolio Management</span><span class="tag">Prozessautomatisierung</span><span class="tag">Family Office</span></div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">Portfolio Manager</div><div class="exp-period" data-editable contenteditable="false">2015 – 2019</div></div>
+              <div class="exp-company" data-editable contenteditable="false">Rhein Capital Partners, Schaan</div>
+              <div class="exp-desc" data-editable contenteditable="false">Aufbau und Betreuung eines Aktien- und Anleihenportfolios. Einführung eines strukturierten Risikomanagement-Frameworks.</div>
+              <div class="exp-tags"><span class="tag">Equities</span><span class="tag">Fixed Income</span><span class="tag">Risikomanagement</span></div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">Investment Analyst</div><div class="exp-period" data-editable contenteditable="false">2012 – 2015</div></div>
+              <div class="exp-company" data-editable contenteditable="false">Bank Frick & Co. AG, Balzers</div>
+              <div class="exp-desc" data-editable contenteditable="false">Analyse von Aktien und Anleihen im DACH-Raum. Erstellung von Research-Reports und Anlageempfehlungen.</div>
+              <div class="exp-tags"><span class="tag">Research</span><span class="tag">DACH</span><span class="tag">Bloomberg</span></div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">Praktikum Finance & Compliance</div><div class="exp-period" data-editable contenteditable="false">2011 – 2012</div></div>
+              <div class="exp-company" data-editable contenteditable="false">LGT Capital Partners, Vaduz</div>
+              <div class="exp-desc" data-editable contenteditable="false">Unterstützung bei Compliance-Prozessen und Einblicken ins Portfoliomanagement.</div>
+              <div class="exp-tags"><span class="tag">Compliance</span><span class="tag">LGT</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" id="sec-edu" data-col="main">
+        <div class="section-header" onclick="toggleSec('sec-edu')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-edu">🎓</div>
+            <div><div class="section-title" data-editable contenteditable="false">Ausbildung</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">MSc Finance & Banking</div><div class="exp-period" data-editable contenteditable="false">2010 – 2012</div></div>
+              <div class="exp-company" data-editable contenteditable="false">Universität St. Gallen (HSG)</div>
+              <div class="exp-desc" data-editable contenteditable="false">Schwerpunkte: Portfolio Theory, Quantitative Finance, Risk Management.</div>
+            </div>
+            <div class="exp-item">
+              <div class="exp-top"><div class="exp-role" data-editable contenteditable="false">BSc Wirtschaftswissenschaften</div><div class="exp-period" data-editable contenteditable="false">2007 – 2010</div></div>
+              <div class="exp-company" data-editable contenteditable="false">Universität Innsbruck</div>
+              <div class="exp-desc" data-editable contenteditable="false">Abschluss mit Auszeichnung. Auslandssemester Copenhagen Business School.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" id="sec-cert" data-col="main">
+        <div class="section-header" onclick="toggleSec('sec-cert')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-cert">🏆</div>
+            <div><div class="section-title" data-editable contenteditable="false">Zertifikate</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="side-item"><div class="side-item-label" data-editable contenteditable="false">CFA Charterholder</div><div class="side-item-sub" data-editable contenteditable="false">CFA Institute</div><div class="side-item-year" data-editable contenteditable="false">2016</div></div>
+            <div class="side-item"><div class="side-item-label" data-editable contenteditable="false">FRM — Financial Risk Manager</div><div class="side-item-sub" data-editable contenteditable="false">GARP</div><div class="side-item-year" data-editable contenteditable="false">2018</div></div>
+            <div class="side-item"><div class="side-item-label" data-editable contenteditable="false">Executive Program in AI & Finance</div><div class="side-item-sub" data-editable contenteditable="false">Swiss Finance Institute</div><div class="side-item-year" data-editable contenteditable="false">2023</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="cv-side" id="cvSide">
+
+      <div class="section-card open" id="sec-skills" data-col="side">
+        <div class="section-header" onclick="toggleSec('sec-skills')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-skills">⚙️</div>
+            <div><div class="section-title" data-editable contenteditable="false">Kompetenzen</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="skill-item"><div class="skill-row"><span class="skill-name" data-editable contenteditable="false">Portfolio Management</span><span class="skill-level">Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div></div>
+            <div class="skill-item"><div class="skill-row"><span class="skill-name" data-editable contenteditable="false">Risikomanagement</span><span class="skill-level">Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div></div>
+            <div class="skill-item"><div class="skill-row"><span class="skill-name" data-editable contenteditable="false">Python / Automatisierung</span><span class="skill-level">Fortgeschritten</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:75%"></div></div></div>
+            <div class="skill-item"><div class="skill-row"><span class="skill-name" data-editable contenteditable="false">Bloomberg Terminal</span><span class="skill-level">Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:92%"></div></div></div>
+            <div class="skill-item"><div class="skill-row"><span class="skill-name" data-editable contenteditable="false">Excel / VBA</span><span class="skill-level">Expert</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:88%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card open" id="sec-lang" data-col="side">
+        <div class="section-header" onclick="toggleSec('sec-lang')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-lang">🌍</div>
+            <div><div class="section-title" data-editable contenteditable="false">Sprachen</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="lang-item"><span class="lang-name" data-editable contenteditable="false">Deutsch</span><div class="lang-dots"><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div></div></div>
+            <div class="lang-item"><span class="lang-name" data-editable contenteditable="false">Englisch</span><div class="lang-dots"><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div></div></div>
+            <div class="lang-item"><span class="lang-name" data-editable contenteditable="false">Französisch</span><div class="lang-dots"><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot"></div><div class="lang-dot"></div></div></div>
+            <div class="lang-item"><span class="lang-name" data-editable contenteditable="false">Italienisch</span><div class="lang-dots"><div class="lang-dot filled"></div><div class="lang-dot filled"></div><div class="lang-dot"></div><div class="lang-dot"></div><div class="lang-dot"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" id="sec-attach" data-col="side">
+        <div class="section-header" onclick="toggleSec('sec-attach')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-attach">📎</div>
+            <div><div class="section-title" data-editable contenteditable="false">Anhänge</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="attach-list" id="attachList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" id="sec-int" data-col="side">
+        <div class="section-header" onclick="toggleSec('sec-int')">
+          <div class="section-label">
+            <div class="section-icon" id="icon-sec-int">★</div>
+            <div><div class="section-title" data-editable contenteditable="false">Interessen</div></div>
+          </div>
+          <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+        </div>
+        <div class="section-body">
+          <div class="section-body-inner">
+            <div class="interest-grid">
+              <div class="interest-item" data-editable contenteditable="false">🏔 Wandern</div>
+              <div class="interest-item" data-editable contenteditable="false">📚 Philosophie</div>
+              <div class="interest-item" data-editable contenteditable="false">🎵 Klassische Musik</div>
+              <div class="interest-item" data-editable contenteditable="false">♟ Schach</div>
+              <div class="interest-item" data-editable contenteditable="false">🎬 Dokumentarfilm</div>
+              <div class="interest-item" data-editable contenteditable="false">💻 Open Source</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="cv-footer" id="cvFooter" onclick="footerClick()">Letzte Aktualisierung: März 2026 · Alle Angaben vertraulich</div>
+</div>
+
+<script>
+// ===== STATE =====
+let pw = 'cv2026';
+let footerClicks = 0, footerTimer = null;
+let photos = [];
+let slideIdx = 0, ssInterval = null, ssSpeed = 4000;
+let attachments = [
+  {id:'a1',name:'Bewerbungsschreiben',meta:'PDF · Beispieldokument',icon:'📄',url:'#'},
+  {id:'a2',name:'Arbeitszeugnis Alpina AG',meta:'PDF · Beispieldokument',icon:'📋',url:'#'}
+];
+let inlineOn = false;
+let selEmoji = '📌';
+let selAttachEmoji = '📄';
+const emojis = ['📌','💼','🎓','🏆','⚙️','🌍','📎','★','🚀','💡','📊','🎯','🔬','🌱','💰','🤝','📐','🎨','📝','🔑','🏅','📈','🌐','⚡'];
+const attachEmojis = ['📄','📋','📊','📑','📰','🔗','💼','📁','📝','🖊','📌','📂','🗂'];
+
+// ===== FOOTER SECRET =====
+function footerClick(){
+  footerClicks++;
+  clearTimeout(footerTimer);
+  footerTimer = setTimeout(()=>footerClicks=0, 1500);
+  if(footerClicks >= 3){ footerClicks=0; openPw(); }
+}
+
+// ===== PASSWORD =====
+function openPw(){
+  document.getElementById('pwOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwInput').focus(), 100);
+}
+function closePw(){
+  document.getElementById('pwOverlay').classList.remove('open');
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwErr').textContent='';
+}
+function checkPw(){
+  if(document.getElementById('pwInput').value === pw){
+    closePw(); openEd();
+  } else {
+    document.getElementById('pwErr').textContent='Falsches Passwort';
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwInput').focus();
+  }
+}
+function savePw(){
+  const v = document.getElementById('newPw').value.trim();
+  if(!v) return;
+  pw = v;
+  document.getElementById('newPw').value='';
+  const m = document.getElementById('pwMsg');
+  m.textContent='✓ Gespeichert';
+  setTimeout(()=>m.textContent='', 2000);
+}
+
+// ===== EDITOR =====
+function openEd(){
+  document.getElementById('edPanel').classList.add('open');
+  document.getElementById('edOverlay').classList.add('open');
+  renderSecMgr(); renderAttachEdit(); renderPhotoList(); buildEmojiGrids(); buildSwatches();
+}
+function closeEd(){
+  document.getElementById('edPanel').classList.remove('open');
+  document.getElementById('edOverlay').classList.remove('open');
+  if(inlineOn) toggleInline();
+}
+function switchTab(btn, id){
+  document.querySelectorAll('.ed-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['tDesign','tSections','tPhotos','tAttach'].forEach(t=>document.getElementById(t).style.display = t===id?'':'none');
+}
+
+// ===== THEME =====
+function toggleTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+  document.getElementById('themeLabel').textContent = dark?'Light':'Dark';
+}
+
+// ===== INLINE EDIT =====
+function toggleInline(){
+  inlineOn = !inlineOn;
+  document.body.classList.toggle('edit-mode', inlineOn);
+  document.querySelectorAll('[data-editable]').forEach(el=>el.contentEditable=inlineOn?'true':'false');
+  document.getElementById('inlineBtn').textContent = inlineOn ? '✓ Aktiv — im CV klicken' : '✏️ Aktivieren';
+}
+
+// ===== SECTION TOGGLE =====
+function toggleSec(id){
+  const card = document.getElementById(id);
+  const body = card.querySelector('.section-body');
+  const open = card.classList.toggle('open');
+  body.style.maxHeight = open ? body.scrollHeight+'px' : '0';
+}
+
+// ===== SECTION MANAGER =====
+function renderSecMgr(){
+  ['Main','Side'].forEach(col=>{
+    const c = document.getElementById('sm'+col);
+    if(!c) return;
+    c.innerHTML='';
+    const colEl = document.getElementById('cv'+col);
+    [...colEl.querySelectorAll('.section-card')].forEach(card=>{
+      const title = card.querySelector('.section-title')?.textContent || card.id;
+      const icon = document.getElementById('icon-'+card.id)?.textContent || '📌';
+      const row = document.createElement('div');
+      row.className='sec-row';
+      row.innerHTML=`<span style="font-size:15px">${icon}</span><span class="sec-row-name">${title}</span>
+        <button class="sec-row-btn" title="Icon" onclick="pickIcon('${card.id}',this)">✏️</button>
+        <button class="sec-row-btn" style="color:#c0392b" title="Löschen" onclick="delSection('${card.id}')">✕</button>`;
+      c.appendChild(row);
+    });
+  });
+}
+function pickIcon(secId, triggerBtn){
+  const existing = document.getElementById('iconPickerPop');
+  if(existing) existing.remove();
+  const pop = document.createElement('div');
+  pop.id='iconPickerPop';
+  pop.style.cssText='position:fixed;z-index:2000;background:var(--surface);border:1px solid var(--editor-border);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;box-shadow:0 8px 32px rgba(0,0,0,.2);';
+  const r = triggerBtn.getBoundingClientRect();
+  pop.style.left = Math.min(r.left, window.innerWidth-220)+'px';
+  pop.style.top = (r.bottom+4)+'px';
+  emojis.forEach(em=>{
+    const b=document.createElement('button'); b.className='em-btn'; b.textContent=em;
+    b.onclick=()=>{ const el=document.getElementById('icon-'+secId); if(el)el.textContent=em; pop.remove(); renderSecMgr(); };
+    pop.appendChild(b);
+  });
+  document.body.appendChild(pop);
+  setTimeout(()=>document.addEventListener('click',function h(e){ if(!pop.contains(e.target)){ pop.remove(); document.removeEventListener('click',h); } }),50);
+}
+function delSection(id){
+  if(!confirm('Sektion löschen?')) return;
+  document.getElementById(id)?.remove();
+  renderSecMgr();
+}
+function addSection(){
+  const title = document.getElementById('newSecTitle').value.trim();
+  const col = document.getElementById('newSecCol').value;
+  if(!title){ alert('Titel eingeben'); return; }
+  const id='sec-'+Date.now();
+  const div=document.createElement('div');
+  div.className='section-card'; div.id=id; div.dataset.col=col;
+  div.innerHTML=`<div class="section-header" onclick="toggleSec('${id}')">
+    <div class="section-label">
+      <div class="section-icon" id="icon-${id}">${selEmoji}</div>
+      <div><div class="section-title" data-editable contenteditable="${inlineOn}">${title}</div></div>
+    </div>
+    <div class="chevron"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></div>
+  </div>
+  <div class="section-body"><div class="section-body-inner">
+    <p class="exp-desc" data-editable contenteditable="${inlineOn}" style="padding-top:1rem;">Inhalt hier bearbeiten...</p>
+  </div></div>`;
+  document.getElementById(col==='main'?'cvMain':'cvSide').appendChild(div);
+  document.getElementById('newSecTitle').value='';
+  renderSecMgr();
+}
+
+// ===== COLOR =====
+const accentColors=['#2D4A3E','#1A3A5C','#5C2D4A','#8B4513','#3E2D5C','#2D3E1A','#4A2D2D','#1A4A4A'];
+const bgColors=['#F7F5F0','#F0F4F8','#FBF7F0','#F5F0F7','#F0F7F5','#FAFAFA','#F8F0E8','#EEF0F5'];
+function buildSwatches(){
+  buildSwatchRow('accentSwatches', accentColors, v=>setAccent(v));
+  buildSwatchRow('bgSwatches', bgColors, v=>document.documentElement.style.setProperty('--bg',v));
+}
+function buildSwatchRow(id, list, fn){
+  const c=document.getElementById(id); if(!c) return; c.innerHTML='';
+  list.forEach(hex=>{ const s=document.createElement('div'); s.className='swatch'; s.style.background=hex; s.onclick=()=>fn(hex); c.appendChild(s); });
+}
+function setAccent(v){
+  document.documentElement.style.setProperty('--accent',v);
+  document.documentElement.style.setProperty('--tag-text',v);
+  document.getElementById('accentPicker').value=v;
+}
+function setHeader(){
+  const c1=document.getElementById('hc1').value, c2=document.getElementById('hc2').value;
+  document.documentElement.style.setProperty('--header-bg',`linear-gradient(135deg,${c1} 0%,${c2} 100%)`);
+}
+
+// ===== EMOJI GRIDS =====
+function buildEmojiGrids(){
+  buildEmojiGrid('secEmojiGrid', emojis, em=>{ selEmoji=em; document.getElementById('selEmoji').textContent=em; });
+  buildEmojiGrid('attachEmojiGrid', attachEmojis, em=>{ selAttachEmoji=em; document.getElementById('selAttachEmoji').textContent=em; });
+}
+function buildEmojiGrid(id, list, fn){
+  const c=document.getElementById(id); if(!c) return; c.innerHTML='';
+  list.forEach(em=>{ const b=document.createElement('button'); b.className='em-btn'; b.textContent=em; b.onclick=()=>{ fn(em); c.querySelectorAll('.em-btn').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); }; c.appendChild(b); });
+}
+
+// ===== PHOTOS =====
+function renderPhotoList(){
+  const c=document.getElementById('photoList'); if(!c) return; c.innerHTML='';
+  if(!photos.length){ c.innerHTML='<p style="font-size:12px;color:var(--text-muted);margin-bottom:.75rem;">Noch keine Fotos hochgeladen.</p>'; return; }
+  photos.forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='photo-row';
+    row.innerHTML=`<img src="${p.src}"><span class="photo-row-name">${p.label}</span>
+      <button class="e-btn e-btn-danger" style="padding:3px 8px" onclick="removePhoto(${i})">✕</button>`;
+    c.appendChild(row);
+  });
+}
+function uploadPhoto(input){
+  [...input.files].forEach(file=>{
+    const r=new FileReader(); r.onload=e=>{ photos.push({id:'p'+Date.now(),src:e.target.result,label:file.name}); rebuildSlides(); renderPhotoList(); }; r.readAsDataURL(file);
+  }); input.value='';
+}
+function removePhoto(i){ photos.splice(i,1); rebuildSlides(); renderPhotoList(); }
+function rebuildSlides(){
+  const gal=document.getElementById('photoGallery');
+  gal.querySelectorAll('.gallery-slide').forEach(s=>s.remove());
+  const dots=document.getElementById('galleryDots'); dots.innerHTML='';
+  if(!photos.length){
+    const s=document.createElement('div'); s.className='gallery-slide active placeholder'; s.id='gslide-0'; s.textContent='🧑';
+    gal.insertBefore(s,dots);
+    dots.innerHTML='<div class="gallery-dot active" onclick="goSlide(0)"></div>';
+    slideIdx=0; return;
+  }
+  photos.forEach((p,i)=>{
+    const s=document.createElement('div'); s.className='gallery-slide'+(i===0?' active':''); s.id='gslide-'+i;
+    const img=document.createElement('img'); img.src=p.src; img.alt=p.label; s.appendChild(img);
+    gal.insertBefore(s,dots);
+    const d=document.createElement('div'); d.className='gallery-dot'+(i===0?' active':''); d.onclick=()=>goSlide(i); dots.appendChild(d);
+  });
+  slideIdx=0; startSS();
+}
+function goSlide(i){
+  document.querySelectorAll('.gallery-slide').forEach((s,j)=>s.classList.toggle('active',j===i));
+  document.querySelectorAll('.gallery-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  slideIdx=i;
+}
+function startSS(){
+  clearInterval(ssInterval);
+  if(photos.length<=1) return;
+  ssInterval=setInterval(()=>goSlide((slideIdx+1)%photos.length), ssSpeed);
+}
+function setSpeed(v){ ssSpeed=v*1000; document.getElementById('ssVal').textContent=v+'s'; startSS(); }
+
+// ===== LIGHTBOX =====
+function openLb(){
+  const main=document.getElementById('lbMain'), thumbs=document.getElementById('lbThumbs');
+  main.innerHTML=''; thumbs.innerHTML='';
+  if(!photos.length){ main.textContent='🧑'; }
+  else {
+    const img=document.createElement('img'); img.src=photos[slideIdx].src; img.style.cssText='width:100%;height:100%;object-fit:cover;'; main.appendChild(img);
+    photos.forEach((p,i)=>{
+      const t=document.createElement('div'); t.className='lb-thumb'+(i===slideIdx?' active':'');
+      const ti=document.createElement('img'); ti.src=p.src; ti.alt=p.label; t.appendChild(ti);
+      t.onclick=()=>{ const mi=document.createElement('img'); mi.src=p.src; mi.style.cssText='width:100%;height:100%;object-fit:cover;'; main.innerHTML=''; main.appendChild(mi); thumbs.querySelectorAll('.lb-thumb').forEach((x,j)=>x.classList.toggle('active',j===i)); goSlide(i); };
+      thumbs.appendChild(t);
+    });
+  }
+  document.getElementById('lbOverlay').classList.add('open');
+}
+function closeLb(e){ if(!document.getElementById('lbBox').contains(e.target)) document.getElementById('lbOverlay').classList.remove('open'); }
+function closeLbForce(){ document.getElementById('lbOverlay').classList.remove('open'); }
+
+// ===== ATTACHMENTS =====
+function renderAttachList(){
+  const c=document.getElementById('attachList'); if(!c) return; c.innerHTML='';
+  attachments.forEach(a=>{
+    const el=document.createElement('a'); el.className='attach-item';
+    if(a.url && a.url!=='#'){ el.href=a.url; el.target='_blank'; } else el.href='javascript:void(0)';
+    el.innerHTML=`<div class="attach-icon">${a.icon}</div><div class="attach-info"><div class="attach-name">${a.name}</div><div class="attach-meta">${a.meta}</div></div><div class="attach-arrow">↗</div>`;
+    c.appendChild(el);
+  });
+}
+function renderAttachEdit(){
+  const c=document.getElementById('attachEditList'); if(!c) return; c.innerHTML='';
+  if(!attachments.length){ c.innerHTML='<p style="font-size:12px;color:var(--text-muted)">Keine Anhänge.</p>'; return; }
+  attachments.forEach((a,i)=>{
+    const row=document.createElement('div'); row.className='attach-row';
+    row.innerHTML=`<span style="font-size:15px">${a.icon}</span><span class="attach-row-name">${a.name}</span>
+      <button class="e-btn e-btn-danger" style="padding:3px 8px" onclick="removeAttach(${i})">✕</button>`;
+    c.appendChild(row);
+  });
+}
+function addAttach(){
+  const name=document.getElementById('aName').value.trim(), url=document.getElementById('aUrl').value.trim();
+  if(!name){ alert('Name eingeben'); return; }
+  attachments.push({id:'a'+Date.now(),name,meta:'Externer Link',icon:selAttachEmoji,url:url||'#'});
+  document.getElementById('aName').value=''; document.getElementById('aUrl').value='';
+  renderAttachList(); renderAttachEdit();
+}
+function removeAttach(i){ attachments.splice(i,1); renderAttachList(); renderAttachEdit(); }
+function uploadAttach(input){
+  const file=input.files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=e=>{
+    const ext=file.name.split('.').pop().toUpperCase();
+    const icons={PDF:'📄',DOC:'📝',DOCX:'📝',PNG:'🖼',JPG:'🖼',JPEG:'🖼'};
+    attachments.push({id:'a'+Date.now(),name:file.name,meta:`${ext} · ${(file.size/1024).toFixed(0)} KB`,icon:icons[ext]||'📎',url:e.target.result});
+    renderAttachList(); renderAttachEdit();
+  }; r.readAsDataURL(file); input.value='';
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.section-card.open').forEach(card=>{
+    card.querySelector('.section-body').style.maxHeight = card.querySelector('.section-body').scrollHeight+'px';
+  });
+  renderAttachList();
+  startSS();
+});
+document.addEventListener('keydown',e=>{ if(e.ctrlKey&&e.shiftKey&&e.key==='E'){ e.preventDefault(); openPw(); } });
+</script>
+</body>
+</html>
